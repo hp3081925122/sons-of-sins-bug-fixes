@@ -16,10 +16,12 @@ import net.mcreator.sonsofsins.entity.NibblerEntity;
 import net.mcreator.sonsofsins.entity.NullPrEntity;
 import net.mcreator.sonsofsins.entity.WalkingBedEntity;
 import net.mcreator.sonsofsins.entity.WistiverJawEntity;
+import net.mcreator.sonsofsins.fluid.types.BloodFluidType;
 import net.mcreator.sonsofsins.init.SonsOfSinsModBlocks;
 import net.mcreator.sonsofsins.init.SonsOfSinsModEntities;
 import net.mcreator.sonsofsins.init.SonsOfSinsModItems;
 import net.mcreator.sonsofsins.init.SonsOfSinsModMobEffects;
+import net.mcreator.sonsofsins.item.RemnantItem;
 import net.mcreator.sonsofsins.jei_recipes.EthericBloodImbibationRecipe;
 import net.mcreator.sonsofsins.procedures.AcidBloodstreamOnEffectActiveTickProcedure;
 import net.mcreator.sonsofsins.procedures.ButcherOnEntityTickUpdateProcedure;
@@ -67,6 +69,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -419,6 +422,15 @@ public final class SonsOfSinsBugFixGameTests {
         NibblerBucketRightclickedOnBlockProcedure.execute(
                 level, floorAbs.getX(), floorAbs.getY(), floorAbs.getZ(), Direction.UP, player, emptyDataBucket);
         assertTrue(helper, player.getMainHandItem().is(Items.BUCKET), "空数据的 Nibbler 水桶放桶不应崩溃");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void clientExtensionsEventsSafeOnDedicatedServer(GameTestHelper helper) {
+        // 在物理专用服（GameTestServer）下验证两处缺少 Dist.CLIENT 的 RegisterClientExtensionsEvent 回调会被立即短路，不报 NPE 也不触发客户端类加载
+        assertTrue(helper, !FMLEnvironment.dist.isClient(), "GameTestServer 应运行在非客户端（专用服）环境");
+        BloodFluidType.registerFluidTypeExtensions(null);
+        RemnantItem.registerItemExtensions(null);
         helper.succeed();
     }
 }

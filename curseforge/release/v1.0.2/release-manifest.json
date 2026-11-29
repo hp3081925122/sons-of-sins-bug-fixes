@@ -1,0 +1,30 @@
+{
+  "files": [
+    {
+      "minecraft": "1.21.1",
+      "artifact": "E:\\模组\\发cf的模组\\AAA-MCR bug 修复\\原罪之子bug修复\\1211-neoforge-sonsofsinsbugfix\\build\\libs\\sonsofsinsbugfix-1.21.1-neoforge-1.0.2.jar",
+      "sha256": "ede19cdcc4f95cab00da41080e26e69a58f9f81dc6ac9573fe4b06f36188ac4f",
+      "metadata": {
+        "changelog": "## 1.0.2\n\n- **Dedicated & Hybrid Server Client-Extensions Crash Fix (MCR-03)**:\n  - Guarded BloodFluidType#registerFluidTypeExtensions and RemnantItem#registerItemExtensions (both annotated with @EventBusSubscriber(bus = Bus.MOD) without Dist.CLIENT) to short-circuit immediately on non-client distributions (!FMLEnvironment.dist.isClient()), preventing NoClassDefFoundError crashes on dedicated and hybrid servers (such as Mohist/Youer) while preserving normal client rendering and server-side armor material registration.\n\n---\n\n## 版本 1.0.2\n\n- **专用服与混合端客户端扩展注册崩溃修复（MCR-03）**：\n  - 为缺失 Dist.CLIENT 标注的 BloodFluidType#registerFluidTypeExtensions 与 RemnantItem#registerItemExtensions（@EventBusSubscriber(bus = Bus.MOD)）补齐物理端侧守卫，在非客户端环境直接短路，防止专用服及 Mohist/Youer 等混合端触发 NoClassDefFoundError 崩溃，同时保持客户端正常渲染与双端护甲材质注册不受影响。",
+        "changelogType": "markdown",
+        "displayName": "1.21.1-NeoForge-Sons of Sins Bug Fixes-1.0.2",
+        "gameVersions": [
+          11779,
+          10150,
+          11135,
+          9638,
+          9639
+        ],
+        "releaseType": "release",
+        "relations": {
+          "projects": [
+            {
+              "slug": "sons-of-sins",
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
