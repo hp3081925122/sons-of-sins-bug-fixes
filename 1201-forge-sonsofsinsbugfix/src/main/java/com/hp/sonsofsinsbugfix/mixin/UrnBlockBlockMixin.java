@@ -20,6 +20,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.phys.BlockHitResult;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.world.InteractionHand;
+import net.minecraftforge.network.NetworkHooks;
 
 /**
  * 修复 UrnBlockBlock 四大高危缺陷（Forge 1.20.1）：
@@ -32,6 +39,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class UrnBlockBlockMixin extends Block {
     protected UrnBlockBlockMixin(Properties properties) {
         super(properties);
+    }
+
+    // 交给方块实体创建菜单，沿用原版锁、旁观者限制和战利品解包顺序。
+    @Inject(method = "use", at = @At("HEAD"), cancellable = true)
+    private void sonsofsinsbugfix$openUrn(BlockState state, Level level, BlockPos pos, Player entity,
+            InteractionHand hand, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
+        if (entity instanceof ServerPlayer player && level.getBlockEntity(pos) instanceof UrnBlockBlockEntity urn
+                && !urn.isRemoved() && urn.stillValid(player)) {
+            NetworkHooks.openScreen(player, urn, pos);
+        }
+        cir.setReturnValue(InteractionResult.SUCCESS);
     }
 
     @Inject(method = "onRemove", at = @At("HEAD"), cancellable = true)

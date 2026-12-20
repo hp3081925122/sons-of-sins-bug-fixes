@@ -17,6 +17,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.world.inventory.Slot;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * 修复 MCR-13 与 currentOpenItem 泄漏（NeoForge 1.21.1）。
@@ -42,6 +44,38 @@ public abstract class GuiMenuStillValidMixin extends AbstractContainerMenu {
 
     protected GuiMenuStillValidMixin(MenuType<?> type, int containerId) {
         super(type, containerId);
+    }
+
+    // 合并已有物品时也必须按待放入的来源栈判断，空槽仍走原来的第二次检查。
+    @Redirect(method = "moveItemStackTo", at = @At(value = "INVOKE", ordinal = 0,
+            target = "Lnet/minecraft/world/inventory/Slot;mayPlace(Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean sonsofsinsbugfix$checkIncomingStack(
+            Slot slot, ItemStack existing, ItemStack incoming, int start, int end, boolean reverse) {
+        return !existing.isEmpty() && slot.mayPlace(incoming);
+    }
+
+    // 手持容器按组件读出副本，部分取出时只标脏不会改变组件里的数量。
+    @Inject(method = "quickMoveStack", at = @At("HEAD"), cancellable = true)
+    private void sonsofsinsbugfix$writeBackRemainder(Player player, int index, CallbackInfoReturnable<ItemStack> cir) {
+        int firstPlayerSlot = this.slots.size() - 36;
+        if (this.boundItemMatcher == null || index < 0 || index >= firstPlayerSlot) {
+            return;
+        }
+        Slot slot = this.slots.get(index);
+        ItemStack source = slot.getItem();
+        if (source.isEmpty() || !slot.mayPickup(player) || !this.stillValid(player)) {
+            cir.setReturnValue(ItemStack.EMPTY);
+            return;
+        }
+        ItemStack remaining = source.copy();
+        if (!this.moveItemStackTo(remaining, firstPlayerSlot, this.slots.size(), true)) {
+            cir.setReturnValue(ItemStack.EMPTY);
+            return;
+        }
+        slot.onQuickCraft(remaining, source);
+        slot.set(remaining.isEmpty() ? ItemStack.EMPTY : remaining);
+        slot.onTake(player, remaining);
+        cir.setReturnValue(source);
     }
 
     @Inject(method = "stillValid", at = @At("HEAD"), cancellable = true)

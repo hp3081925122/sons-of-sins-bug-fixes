@@ -70,6 +70,17 @@ import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.spongepowered.asm.mixin.MixinEnvironment;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.mcreator.sonsofsins.world.inventory.UrnGUIMenu;
+import net.mcreator.sonsofsins.world.inventory.UrnBlockGUIMenu;
+import net.mcreator.sonsofsins.world.inventory.FlessCarcassGUIMenu;
+import net.mcreator.sonsofsins.world.inventory.PuppetOfStrifeGUIMenu;
 
 /**
  * Sons of Sins Bug Fixes（Forge 1.20.1）服务端 GameTest 回归验收套件。
@@ -85,6 +96,78 @@ public final class SonsOfSinsBugFixGameTests {
         if (!cond) {
             helper.fail(msg);
         }
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void urnPlacementAndInventory(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Player player = helper.makeMockSurvivalPlayer();
+        ItemStack urn = new ItemStack(SonsOfSinsModItems.URN.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, urn);
+        IItemHandlerModifiable storage = (IItemHandlerModifiable) urn.getCapability(
+                ForgeCapabilities.ITEM_HANDLER, null).orElseThrow(IllegalStateException::new);
+        storage.setStackInSlot(8, new ItemStack(SonsOfSinsModItems.ETHER_ASHES.get(), 5));
+        for (int i = 1; i < 36; ++i) {
+            player.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
+        }
+        ItemStack ashes = new ItemStack(SonsOfSinsModItems.ETHER_ASHES.get());
+        int max = ashes.getMaxStackSize();
+        ashes.setCount(max - 1);
+        player.getInventory().setItem(1, ashes);
+        FriendlyByteBuf data = new FriendlyByteBuf(Unpooled.buffer());
+        data.writeBlockPos(player.blockPosition());
+        data.writeByte(0);
+        UrnGUIMenu menu = new UrnGUIMenu(1, player.getInventory(), data);
+        data.release();
+        menu.quickMoveStack(player, 8);
+        assertTrue(helper, storage.getStackInSlot(8).getCount() == 4 && player.getInventory().getItem(1).getCount() == max,
+                "部分转移后灰烬总数异常");
+
+        player.setShiftKeyDown(true);
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos high = new BlockPos(pos.getX(), level.getMaxBuildHeight(), pos.getZ());
+        BlockHitResult invalid = new BlockHitResult(Vec3.atCenterOf(high), Direction.UP, high, false);
+        InteractionResult denied = urn.getItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, invalid));
+        assertTrue(helper, denied == InteractionResult.FAIL && urn.getCount() == 1 && storage.getStackInSlot(8).getCount() == 4,
+                "越过建筑高度后仍然消耗了物品");
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        InteractionResult placed = urn.getItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+        assertTrue(helper, placed == InteractionResult.SUCCESS && urn.isEmpty()
+                && level.getBlockEntity(pos) instanceof UrnBlockBlockEntity block
+                && block.getItem(8).getCount() == 4, "放置骨灰坛时末槽库存丢失");
+        UrnBlockBlockEntity be = (UrnBlockBlockEntity) level.getBlockEntity(pos);
+        var old = be.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.NORTH);
+        assertTrue(helper, old.isPresent(), "缺少侧面物品能力");
+        be.invalidateCaps();
+        be.reviveCaps();
+        assertTrue(helper, !old.isPresent() && be.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.NORTH)
+                .map(handler -> handler.getStackInSlot(8).getCount() == 4).orElse(false), "侧面能力恢复失败");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void menuChecksIncomingStack(GameTestHelper helper) {
+        Player player = helper.makeMockSurvivalPlayer();
+        var inventory = player.getInventory();
+        for (AbstractContainerMenu menu : List.of(new FlessCarcassGUIMenu(1, inventory, null),
+                new PuppetOfStrifeGUIMenu(2, inventory, null), new UrnGUIMenu(3, inventory, null),
+                new UrnBlockGUIMenu(4, inventory, null))) {
+            SimpleContainer target = new SimpleContainer(1);
+            target.setItem(0, new ItemStack(Items.STONE));
+            AtomicInteger checked = new AtomicInteger();
+            menu.slots.set(0, new Slot(target, 0, 0, 0) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    checked.set(stack.getCount());
+                    return stack.getCount() == 1;
+                }
+            });
+            inventory.setItem(9, new ItemStack(Items.STONE, 2));
+            menu.quickMoveStack(player, menu.slots.size() - 36);
+            assertTrue(helper, checked.get() == 2 && target.getItem(0).getCount() == 1,
+                    "合并前没有校验来源物品栈 " + menu.getClass().getSimpleName());
+        }
+        helper.succeed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 100)

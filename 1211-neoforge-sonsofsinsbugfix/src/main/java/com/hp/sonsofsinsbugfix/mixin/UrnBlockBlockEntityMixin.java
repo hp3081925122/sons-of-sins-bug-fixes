@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.server.level.ServerLevel;
 
 /**
  * 修复 UrnBlockBlockEntity（NeoForge 1.21.1）：预分配槽位数组、事件驱动同步 BLOCKSTATE 与本地化/自定义名保留。
@@ -32,6 +33,13 @@ public abstract class UrnBlockBlockEntityMixin extends RandomizableContainerBloc
 
     protected UrnBlockBlockEntityMixin(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    @Inject(method = "isEmpty", at = @At("HEAD"))
+    private void sonsofsinsbugfix$unpackBeforeChecking(CallbackInfoReturnable<Boolean> cir) {
+        if (this.level instanceof ServerLevel) {
+            this.unpackLootTable(null);
+        }
     }
 
     @Inject(method = "getSlotsForFace", at = @At("HEAD"), cancellable = true)

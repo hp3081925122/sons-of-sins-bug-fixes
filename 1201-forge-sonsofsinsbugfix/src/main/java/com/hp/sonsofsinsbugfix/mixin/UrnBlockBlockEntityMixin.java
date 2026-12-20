@@ -18,6 +18,13 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.SidedInvWrapper;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mutable;
+import net.minecraft.world.WorldlyContainer;
 
 /**
  * 修复 UrnBlockBlockEntity（Forge 1.20.1）：
@@ -35,6 +42,31 @@ public abstract class UrnBlockBlockEntityMixin extends RandomizableContainerBloc
 
     protected UrnBlockBlockEntityMixin(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    @Shadow(remap = false) @Final @Mutable
+    private LazyOptional<? extends IItemHandler>[] handlers;
+
+    // 区块卸载也会使能力失效，恢复时旧引用必须继续失效。
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        for (LazyOptional<? extends IItemHandler> handler : this.handlers) {
+            handler.invalidate();
+        }
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        this.handlers = SidedInvWrapper.create((WorldlyContainer) (Object) this, Direction.values());
+    }
+
+    @Inject(method = "isEmpty", at = @At("HEAD"))
+    private void sonsofsinsbugfix$unpackBeforeChecking(CallbackInfoReturnable<Boolean> cir) {
+        if (this.level instanceof ServerLevel) {
+            this.unpackLootTable(null);
+        }
     }
 
     @Inject(method = "getSlotsForFace", at = @At("HEAD"), cancellable = true)

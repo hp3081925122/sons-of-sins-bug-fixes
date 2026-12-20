@@ -17,6 +17,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.world.inventory.Slot;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * 修复 MCR-13 与 currentOpenItem 泄漏（Forge 1.20.1）：
@@ -45,6 +47,14 @@ public abstract class GuiMenuStillValidMixin extends AbstractContainerMenu {
 
     protected GuiMenuStillValidMixin(MenuType<?> type, int containerId) {
         super(type, containerId);
+    }
+
+    // 合并已有物品时也必须按待放入的来源栈判断，空槽仍走原来的第二次检查。
+    @Redirect(method = "moveItemStackTo", at = @At(value = "INVOKE", ordinal = 0,
+            target = "Lnet/minecraft/world/inventory/Slot;mayPlace(Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean sonsofsinsbugfix$checkIncomingStack(
+            Slot slot, ItemStack existing, ItemStack incoming, int start, int end, boolean reverse) {
+        return !existing.isEmpty() && slot.mayPlace(incoming);
     }
 
     @Inject(method = "stillValid", at = @At("HEAD"), cancellable = true)

@@ -24,6 +24,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * 修复 UrnBlockBlock 五大高危缺陷（NeoForge 1.21.1）：
@@ -47,6 +51,17 @@ public abstract class UrnBlockBlockMixin extends Block {
                 cir.setReturnValue(cloned);
             }
         }
+    }
+
+    // 交给方块实体创建菜单，沿用原版锁、旁观者限制和战利品解包顺序。
+    @Inject(method = "useWithoutItem", at = @At("HEAD"), cancellable = true)
+    private void sonsofsinsbugfix$openUrn(BlockState state, Level level, BlockPos pos, Player entity,
+            BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
+        if (entity instanceof ServerPlayer player && level.getBlockEntity(pos) instanceof UrnBlockBlockEntity urn
+                && !urn.isRemoved() && urn.stillValid(player)) {
+            player.openMenu(urn, pos);
+        }
+        cir.setReturnValue(InteractionResult.SUCCESS);
     }
 
     @Inject(method = "onRemove", at = @At("HEAD"), cancellable = true)

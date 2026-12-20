@@ -1,0 +1,56 @@
+{
+  "files": [
+    {
+      "minecraft": "1.20.1",
+      "artifact": "E:\\模组\\发cf的模组\\AAA-MCR bug 修复\\原罪之子bug修复\\1201-forge-sonsofsinsbugfix\\build\\libs\\sonsofsinsbugfix-1.20.1-forge-1.0.3.jar",
+      "sha256": "440a7c2ad9df2e4481f64627e13ea0d8df284bdf3d33c9e53c378b209e8967d5",
+      "metadata": {
+        "changelog": "## 1.0.3\n\n- Placed urns now respect container locks, custom names and vanilla loot handling.\n- Failed placement no longer consumes an urn or its contents. The server transfers all nine slots on successful placement.\n- All four menus now check the incoming stack when merging items with Shift-click.\n- Restored sided inventory access for hoppers and pipes when an urn’s Forge capabilities are revived.\n\n---\n\n## 1.0.3\n\n- 已放置的骨灰坛现在遵守容器锁，显示自定义名称，并按原版流程生成战利品。\n- 放置失败不再消耗骨灰坛及其内容。放置成功后由服务端转移全部九格物品。\n- 修复四个菜单在 Shift 合并时校验了目标槽原有物品的问题。\n- 修复骨灰坛的 Forge 能力恢复后，漏斗和管道仍无法从侧面访问库存的问题。",
+        "changelogType": "markdown",
+        "displayName": "1.20.1-Forge-Sons of Sins Bug Fixes-1.0.3",
+        "gameVersions": [
+          9990,
+          7498,
+          8326,
+          9638,
+          9639
+        ],
+        "releaseType": "release",
+        "relations": {
+          "projects": [
+            {
+              "slug": "sons-of-sins",
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "minecraft": "1.21.1",
+      "artifact": "E:\\模组\\发cf的模组\\AAA-MCR bug 修复\\原罪之子bug修复\\1211-neoforge-sonsofsinsbugfix\\build\\libs\\sonsofsinsbugfix-1.21.1-neoforge-1.0.3.jar",
+      "sha256": "7718f91ecf5cf78d2bb9de96811f2f097e1943538e9072d0f0a5c4a70532e33b",
+      "metadata": {
+        "changelog": "## 1.0.3\n\n- Placed urns now respect container locks, custom names and vanilla loot handling.\n- Failed placement no longer consumes an urn or its contents. The server transfers all nine slots on successful placement.\n- All four menus now check the incoming stack when merging items with Shift-click.\n- Fixed item duplication when only part of a stack fits in the player inventory during Shift-click transfers from handheld containers.\n\n---\n\n## 1.0.3\n\n- 已放置的骨灰坛现在遵守容器锁，显示自定义名称，并按原版流程生成战利品。\n- 放置失败不再消耗骨灰坛及其内容。放置成功后由服务端转移全部九格物品。\n- 修复四个菜单在 Shift 合并时校验了目标槽原有物品的问题。\n- 修复手持容器向背包转移物品时，背包只能装下部分物品导致的复制问题。",
+        "changelogType": "markdown",
+        "displayName": "1.21.1-NeoForge-Sons of Sins Bug Fixes-1.0.3",
+        "gameVersions": [
+          11779,
+          10150,
+          11135,
+          9638,
+          9639
+        ],
+        "releaseType": "release",
+        "relations": {
+          "projects": [
+            {
+              "slug": "sons-of-sins",
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
