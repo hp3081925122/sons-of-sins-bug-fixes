@@ -1,0 +1,56 @@
+{
+  "files": [
+    {
+      "minecraft": "1.20.1",
+      "artifact": "E:\\模组\\发cf的模组\\AAA-MCR bug 修复\\原罪之子bug修复\\1201-forge-sonsofsinsbugfix\\build\\libs\\sonsofsinsbugfix-1.20.1-forge-1.0.4.jar",
+      "sha256": "55e31cdec0e8da16c7228795a5ef0c04c3e89058dc88dbf1558d719f41309102",
+      "metadata": {
+        "changelog": "## 1.0.4\n\n- Acid Bloodstream now clears poison at the end of the server tick so that other effects keep ticking. It leaves a newly reapplied poison effect alone.\n- Fixed a potential crash when a Blud trade fails to spawn a creature.\n- Nibbler water and lava buckets now keep their contents if the creature fails to enter the world.\n\nThis update includes the urn and inventory fixes from 1.0.3.\n\n---\n\n## 1.0.4\n\n- 酸性血流改在当前服务端刻结束时解毒，避免其他效果跳过结算，并保留同一刻重新施加的中毒。\n- 修复 Blud 交易未能生成生物时可能出现的空指针崩溃。\n- 使用 Nibbler 水桶或岩浆桶放生时，若生物未能加入世界，保留桶内生物和液体。\n\n包含 1.0.3 的骨灰坛与菜单修复。",
+        "changelogType": "markdown",
+        "displayName": "1.20.1-Forge-Sons of Sins Bug Fixes-1.0.4",
+        "gameVersions": [
+          9990,
+          7498,
+          8326,
+          9638,
+          9639
+        ],
+        "releaseType": "release",
+        "relations": {
+          "projects": [
+            {
+              "slug": "sons-of-sins",
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "minecraft": "1.21.1",
+      "artifact": "E:\\模组\\发cf的模组\\AAA-MCR bug 修复\\原罪之子bug修复\\1211-neoforge-sonsofsinsbugfix\\build\\libs\\sonsofsinsbugfix-1.21.1-neoforge-1.0.4.jar",
+      "sha256": "4e4a7b9b2ebeac4e00ccd5968d516f99b6043c541f358cdc04fb30af4a8ebd6a",
+      "metadata": {
+        "changelog": "## 1.0.4\n\n- Acid Bloodstream now clears poison at the end of the server tick so that other effects keep ticking. It leaves a newly reapplied poison effect alone.\n- Fixed a potential crash when a Blud trade fails to spawn a creature.\n- Nibbler water and lava buckets now keep their contents if the creature fails to enter the world.\n\nThis update includes the urn and inventory fixes from 1.0.3.\n\n---\n\n## 1.0.4\n\n- 酸性血流改在当前服务端刻结束时解毒，避免其他效果跳过结算，并保留同一刻重新施加的中毒。\n- 修复 Blud 交易未能生成生物时可能出现的空指针崩溃。\n- 使用 Nibbler 水桶或岩浆桶放生时，若生物未能加入世界，保留桶内生物和液体。\n\n包含 1.0.3 的骨灰坛与菜单修复。",
+        "changelogType": "markdown",
+        "displayName": "1.21.1-NeoForge-Sons of Sins Bug Fixes-1.0.4",
+        "gameVersions": [
+          11779,
+          10150,
+          11135,
+          9638,
+          9639
+        ],
+        "releaseType": "release",
+        "relations": {
+          "projects": [
+            {
+              "slug": "sons-of-sins",
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

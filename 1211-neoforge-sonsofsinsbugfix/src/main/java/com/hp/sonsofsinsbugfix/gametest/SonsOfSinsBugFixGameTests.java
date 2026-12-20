@@ -179,6 +179,26 @@ public final class SonsOfSinsBugFixGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 60)
+    public static void acidDefersOnlyOriginalPoison(GameTestHelper helper) {
+        Player first = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player second = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (Player player : List.of(first, second)) {
+            player.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
+            player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0));
+            AcidBloodstreamOnEffectActiveTickProcedure.execute(player);
+            assertTrue(helper, player.hasEffect(MobEffects.POISON), "遍历结束前不应修改药水表");
+        }
+        second.removeEffect(MobEffects.POISON);
+        second.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 1));
+        helper.runAfterDelay(2, () -> {
+            assertTrue(helper, !first.hasEffect(MobEffects.POISON) && first.hasEffect(MobEffects.FIRE_RESISTANCE),
+                    "解毒未生效或影响其他效果");
+            assertTrue(helper, second.hasEffect(MobEffects.POISON), "不应清除后来重新施加的中毒");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
     public static void workQueueZeroTickAndExceptionSafe(GameTestHelper helper) {
         AtomicBoolean zeroRan = new AtomicBoolean(false);
         AtomicBoolean afterThrowRan = new AtomicBoolean(false);

@@ -7,6 +7,12 @@ Non-invasive bug-fix, compatibility, and performance optimization addon for **So
 - [`1201-forge-sonsofsinsbugfix/`](1201-forge-sonsofsinsbugfix/) — Minecraft `1.20.1` Forge edition (requires Sons of Sins `2.2.1+`)
 - [`1211-neoforge-sonsofsinsbugfix/`](1211-neoforge-sonsofsinsbugfix/) — Minecraft `1.21.1` NeoForge edition (requires Sons of Sins `2.2.1+`)
 
+## 1.0.4
+
+- Acid Bloodstream clears poison at the end of the server tick so other effects can finish updating.
+- Blud trades tolerate failed creature spawns. Water and lava buckets keep their Nibbler if it fails to enter the world.
+- Includes the 1.0.3 fixes for urn locks, failed placement, hopper access on Forge, and partial inventory transfers on NeoForge.
+
 ## Highlights
 
 - **Critical Gameplay & Crash Fixes**: Fixes the 1.21.1 `LivingDamageEvent.Pre` armor-bypass bug (writing pre-armor `getOriginalDamage()` into `setNewDamage()`), 7 grab-execution `stopRiding()` server crashes (including PlayerRevive / death-cancel mod conflicts), Urn double ash duplication & underflow, 1.21.1 baby Cell Division Flesh Carcass duplication, `ItemStack.EMPTY` singleton corruption, dedicated-server `checkGamemode` client-class crashes, 1.21.1 `GameRules.register` concurrent setup safety, portable container `readShareTag` / `stillValid` / `ItemTossEvent` bugs, Sin Monster bedrock/container breaking, Betrayed Guzzler weapon-stealing bugs, and tamed pet teammate/PvP friendly fire.
